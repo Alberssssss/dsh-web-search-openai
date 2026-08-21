@@ -8,7 +8,19 @@
 
 ## 安装
 
-构建当前本地 checkout 并添加到 DSH Web profile：
+在 DSH Web UI 的插件输入框中只粘贴：
+
+```text
+github:Alberssssss/dsh-web-search-openai
+```
+
+在终端中执行：
+
+```sh
+dsh plugin --profile web add github:Alberssssss/dsh-web-search-openai
+```
+
+本地开发时，改为构建并安装当前 checkout：
 
 ```sh
 pnpm install
@@ -16,10 +28,10 @@ pnpm run build
 dsh plugin --profile web add /cfs/zzkj/home/lth/dsh-web-search-openai
 ```
 
-发布后，可以用一条 Git 源命令安装同一 bundle：
+需要锁定已审查版本时，可以指定 commit：
 
-```sh
-dsh plugin --profile web add github:<owner>/<repository>
+```text
+github:Alberssssss/dsh-web-search-openai#<commit>
 ```
 
 重启 `web` profile Host，刷新浏览器连接并创建新会话。仅刷新页面不会重新加载 Cordis 插件，已有会话会保留创建时的组合。
@@ -37,6 +49,21 @@ dsh plugin --profile web add github:<owner>/<repository>
 ```
 
 如果 HTTP 成功响应不含 `web_search_call` 或可用的 HTTP(S) `url_citation`，提供方会拒绝该响应。它绝不会从模型正文中提取 URL。重复引用 URL 会被去重，来源提供标题时会予以保留，最终 `maxResults` 截断由共享 DSH web 服务执行。
+
+## 与 `dsh-pharma-product-facts` 的关系
+
+本 bundle 只负责发现 URL。它不会替换对话主模型，不会强制模型调用 `web_search`，不会抓取引用页面正文，也不会验证医药主张。配套 pharma bundle 可以通过稳定的 DSH `web_search` 工具消费搜索结果，再独立抓取并核验 CDE/NMPA 证据，最后生成答案：
+
+```text
+pharma-product-facts -> DSH web_search -> openai-responses
+  -> 候选官方 URL -> pharma 来源核验 -> 最终答案
+```
+
+两个 bundle 都可以独立运行。`dsh-pharma-product-facts` 可以搭配任何可用的 DSH 搜索提供方；安装配套插件的命令是：
+
+```sh
+dsh plugin --profile web add github:Alberssssss/dsh-pharma-product-facts-plugin
+```
 
 ## 配置
 

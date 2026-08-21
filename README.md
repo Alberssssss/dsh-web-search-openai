@@ -8,7 +8,19 @@ The bundled patch is configured for `https://llmapi.imedloop.com/v1/responses`, 
 
 ## Install
 
-Build and add this local checkout to the DSH Web profile:
+In the DSH Web UI plugin field, paste only:
+
+```text
+github:Alberssssss/dsh-web-search-openai
+```
+
+From a terminal:
+
+```sh
+dsh plugin --profile web add github:Alberssssss/dsh-web-search-openai
+```
+
+For local development, build and add this checkout instead:
 
 ```sh
 pnpm install
@@ -16,10 +28,10 @@ pnpm run build
 dsh plugin --profile web add /cfs/zzkj/home/lth/dsh-web-search-openai
 ```
 
-After publication, the same bundle can be installed from one Git source:
+Pin a reviewed commit when appropriate:
 
-```sh
-dsh plugin --profile web add github:<owner>/<repository>
+```text
+github:Alberssssss/dsh-web-search-openai#<commit>
 ```
 
 Restart the `web` profile Host, refresh the browser connection, and create a new session. A page refresh alone does not reload Cordis plugins, and an existing session retains the composition with which it was created.
@@ -37,6 +49,21 @@ model calls DSH web_search
 ```
 
 The provider rejects a successful HTTP response if it contains no `web_search_call` or no usable HTTP(S) `url_citation`. It never extracts URLs from model prose. Duplicate citation URLs are removed, titles are retained when supplied, and the shared DSH web service applies the final `maxResults` truncation.
+
+## Relationship to `dsh-pharma-product-facts`
+
+This bundle supplies URL discovery only. It does not change the conversation model, force the model to call `web_search`, fetch cited page bodies, or validate medical claims. The companion pharma bundle can consume its results through the stable DSH `web_search` tool, then independently fetch and validate CDE/NMPA evidence before finalizing an answer:
+
+```text
+pharma-product-facts -> DSH web_search -> openai-responses
+  -> candidate official URLs -> pharma source validation -> final answer
+```
+
+Either bundle can run independently. `dsh-pharma-product-facts` works with any usable DSH search provider; install the companion with:
+
+```sh
+dsh plugin --profile web add github:Alberssssss/dsh-pharma-product-facts-plugin
+```
 
 ## Configuration
 
