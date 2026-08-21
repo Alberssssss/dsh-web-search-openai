@@ -1,0 +1,14 @@
+# Keep the stable DSH web_search tool and select the provider registered below.
+- id: web
+  name: '@deepseek-ai/dsh-web'
+  config:
+    searchProvider: openai-responses
+
+- insert:
+    - id: web-search-openai
+      name: dsh-web-search-openai
+      config:
+        apiKeyEnv: GPT_API_KEY
+        baseURL: https://llmapi.imedloop.com/v1
+        model: gpt-5.6-sol
+        maxOutputTokens: 4096
